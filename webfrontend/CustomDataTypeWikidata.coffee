@@ -232,7 +232,10 @@ class CustomDataTypeWikidata extends CustomDataTypeWithCommonsAsPlugin
   # show tooltip with loader and then additional info (for extended mode)
   __getAdditionalTooltipInfo: (uri, tooltip, extendedInfo_xhr={xhr: undefined}) =>
     uri = decodeURIComponent(uri)
-    extendedInfo_xhr.xhr = new (CUI.XHR)(url: "https://jsontojsonp.gbv.de/?url=" + encodeURIComponent(uri))
+    # wikidata.org/entity/ causes CORS error
+    # wikidata.org/wiki/Special:EntityData/ returns the same data and works fine
+    uri = uri.replace("wikidata.org/entity/", "wikidata.org/wiki/Special:EntityData/")
+    extendedInfo_xhr.xhr = new (CUI.XHR)(url: uri)
     extendedInfo_xhr.xhr.start().done (data) =>
       item = data?.entities?[uri.split('/').pop()] || ""
       result = {image: ""}
